@@ -22,3 +22,8 @@ assembly / assemblyMergeStrategy := {
 }
 
 assembly / assemblyJarName := s"${name.value}-${version.value}.jar"
+
+// Test coverage settings
+coverageMinimumStmtTotal := 85
+coverageFailOnMinimum := true
+coverageHighlighting := true
