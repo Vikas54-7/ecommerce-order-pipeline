@@ -1,5 +1,10 @@
 version: '3.8'
 
+# Development Configuration
+# - Kafka: 1 broker (Production uses 3 brokers)
+# - StarRocks: 2 nodes - FE + BE (Production uses 3 nodes - FE + 2 BE)
+# - Optimized for local development and testing
+
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0

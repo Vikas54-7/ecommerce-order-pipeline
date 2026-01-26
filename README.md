@@ -45,10 +45,12 @@ Real-time fraud detection system processing **100K+ transactions per hour** usin
 ```
 ┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
 │   Clients   │────▶│ Spring Boot  │────▶│  Apache Kafka   │
-│  (50K/day)  │     │ API + R4j    │     │  (3 brokers,    │
-└─────────────┘     │ Circuit      │     │  12 partitions) │
-                    │ Breaker      │     └────────┬────────┘
-                    └──────────────┘              │
+│  (50K/day)  │     │ API + R4j    │     │  (Development:  │
+└─────────────┘     │ Circuit      │     │   1 broker,     │
+                    │ Breaker      │     │  Production:    │
+                    └──────────────┘     │   3 brokers,    │
+                                         │   12 partitions)│
+                                         └────────┬────────┘
                                                   │
                     ┌─────────────────────────────▼────────┐
                     │   Spark Structured Streaming (Scala) │
@@ -62,11 +64,26 @@ Real-time fraud detection system processing **100K+ transactions per hour** usin
               ┌─────▼─────┐       ┌───────▼──────┐  ┌─────▼─────┐
               │ StarRocks │       │  ML Models   │  │  Airflow  │
               │  (OLAP)   │       │ RF/XGBoost   │  │   DAGs    │
-              │ 200ms     │       │ 94% Prec.    │  │  Daily/   │
-              │ queries   │       │ 87% Recall   │  │  Hourly   │
-              └───────────┘       └──────────────┘  └───────────┘
+              │ Dev: 2    │       │ 94% Prec.    │  │  Daily/   │
+              │ nodes     │       │ 87% Recall   │  │  Hourly   │
+              │ Prod: 3   │       └──────────────┘  └───────────┘
+              │ nodes     │
+              │ 200ms     │
+              │ queries   │
+              └───────────┘
 ```
 
+## 📦 Deployment Configurations
+
+### Development (Local Docker Compose)
+- **Kafka**: 1 broker (suitable for development/testing)
+- **StarRocks**: 2 nodes (1 FE + 1 BE)
+- **Resources**: Optimized for local development
+
+### Production (AWS EMR / Azure Databricks / Kubernetes)
+- **Kafka**: 3 brokers with 12 partitions per topic
+- **StarRocks**: 3-node cluster (1 FE + 2 BE) for high availability
+- **Resources**: r5.4xlarge instances on AWS EMR
 ## 🚀 Quick Start
 
 ### Prerequisites

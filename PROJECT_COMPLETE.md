@@ -30,6 +30,12 @@ Real-time fraud detection system processing \*\*100K+ transactions per hour\*\* 
 
 
 
+| Message Broker | Apache Kafka | 3.6.0 (Prod: 3 brokers, Dev: 1 broker) |
+
+| OLAP Database | StarRocks | 3.2 (Prod: 3 nodes, Dev: 2 nodes) |
+
+
+
 \### ✅ Stream Processing
 
 \- \*\*Apache Spark 3.5.0\*\* (Scala 2.12)
@@ -46,11 +52,15 @@ Real-time fraud detection system processing \*\*100K+ transactions per hour\*\* 
 
 \- \*\*Apache Kafka 3.6.0\*\*
 
-\- 3 brokers configuration (docker-compose)
+\- Development: 1 broker (docker-compose)
+
+\- Production: 3 brokers with replication
 
 \- 12 partitions per topic
 
 \- Idempotent producers
+
+\- Exactly-once semantics
 
 
 
@@ -58,7 +68,9 @@ Real-time fraud detection system processing \*\*100K+ transactions per hour\*\* 
 
 \- \*\*StarRocks 3.2\*\*
 
-\- Frontend (FE) and Backend (BE) nodes
+\- Development: 2 nodes (1 FE + 1 BE)
+
+\- Production: 3 nodes (1 FE + 2 BE)
 
 \- Materialized views for 200ms queries
 
