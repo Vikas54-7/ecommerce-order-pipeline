@@ -4,6 +4,7 @@ services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
     hostname: zookeeper
+    container_name: zookeeper
     ports:
       - "2181:2181"
     environment:
@@ -13,6 +14,7 @@ services:
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     hostname: kafka
+    container_name: kafka
     depends_on:
       - zookeeper
     ports:
@@ -22,15 +24,53 @@ services:
       KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_NUM_PARTITIONS: 12
+      KAFKA_LOG_RETENTION_HOURS: 168
+
+  starrocks-fe:
+    image: starrocks/fe-ubuntu:3.2.0
+    hostname: starrocks-fe
+    container_name: starrocks-fe
+    ports:
+      - "8030:8030"
+      - "9020:9020"
+      - "9030:9030"
+    environment:
+      - JAVA_OPTS=-Xmx4096m
+    volumes:
+      - ./starrocks/data/fe:/opt/starrocks/fe/meta
+    command: /bin/bash -c "cd /opt/starrocks/fe && ./bin/start_fe.sh --daemon && tail -f /dev/null"
+
+  starrocks-be:
+    image: starrocks/be-ubuntu:3.2.0
+    hostname: starrocks-be
+    container_name: starrocks-be
+    depends_on:
+      - starrocks-fe
+    ports:
+      - "8040:8040"
+    environment:
+      - JAVA_OPTS=-Xmx8192m
+    volumes:
+      - ./starrocks/data/be:/opt/starrocks/be/storage
+    command: /bin/bash -c "cd /opt/starrocks/be && ./bin/start_be.sh --daemon && tail -f /dev/null"
 
   prometheus:
     image: prom/prometheus:latest
+    container_name: prometheus
     ports:
       - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
 
   grafana:
     image: grafana/grafana:latest
+    container_name: grafana
     ports:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana:/var/lib/grafana
