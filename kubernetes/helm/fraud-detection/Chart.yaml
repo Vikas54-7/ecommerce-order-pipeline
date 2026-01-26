@@ -1,0 +1,14 @@
+apiVersion: v2
+name: fraud-detection
+description: E-Commerce Real-Time Fraud Detection Pipeline
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - fraud-detection
+  - spark
+  - kafka
+  - ml
+maintainers:
+  - name: Vikas
+    email: pabba.vikas54@example.com

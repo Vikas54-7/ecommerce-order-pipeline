@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-config
+  labels:
+    app: {{ .Chart.Name }}
+data:
+  application.yml: |
+    server:
+      port: {{ .Values.service.targetPort }}
+    
+    spring:
+      kafka:
+        bootstrap-servers: {{ .Values.kafka.bootstrapServers }}
+    
+    resilience4j:
+      circuitbreaker:
+        instances:
+          fraudCheck:
+            failureRateThreshold: {{ .Values.resilience4j.circuitbreaker.failureRateThreshold }}
+            waitDurationInOpenState: {{ .Values.resilience4j.circuitbreaker.waitDurationInOpenState }}
